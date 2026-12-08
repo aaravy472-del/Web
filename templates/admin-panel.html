@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADMIN - ELITE HEX PRO GLORY — Control Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0b1120; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --text:#e8ecf4; --muted:#8a94a8; --dim:#5b6478;
+  --acc1:#7c3aed; --acc2:#22d3ee; --grad:linear-gradient(135deg,var(--acc1),var(--acc2));
+  --glow:rgba(124,58,237,.5); --bg-glow1:rgba(124,58,237,.16); --bg-glow2:rgba(34,211,238,.10);
+  --focus:rgba(124,58,237,.65); --focus-ring:rgba(124,58,237,.18);
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --r:16px; --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+/* ---- THEMES (sab glow ke saath) ---- */
+body[data-theme="red"]{--acc1:#ef4444; --acc2:#fb923c; --grad:linear-gradient(135deg,#ef4444,#fb923c); --glow:rgba(239,68,68,.5); --bg-glow1:rgba(239,68,68,.15); --bg-glow2:rgba(251,146,60,.10); --focus:rgba(239,68,68,.6); --focus-ring:rgba(239,68,68,.16)}
+body[data-theme="blue"]{--acc1:#7c3aed; --acc2:#22d3ee; --grad:linear-gradient(135deg,#7c3aed,#22d3ee); --glow:rgba(124,58,237,.5); --bg-glow1:rgba(124,58,237,.16); --bg-glow2:rgba(34,211,238,.10); --focus:rgba(124,58,237,.65); --focus-ring:rgba(124,58,237,.18)}
+body[data-theme="purple"]{--acc1:#8b5cf6; --acc2:#e879f9; --grad:linear-gradient(135deg,#8b5cf6,#e879f9); --glow:rgba(139,92,246,.55); --bg-glow1:rgba(139,92,246,.16); --bg-glow2:rgba(232,121,249,.10); --focus:rgba(139,92,246,.65); --focus-ring:rgba(139,92,246,.18)}
+body[data-theme="green"]{--acc1:#10b981; --acc2:#a3e635; --grad:linear-gradient(135deg,#10b981,#a3e635); --glow:rgba(16,185,129,.5); --bg-glow1:rgba(16,185,129,.15); --bg-glow2:rgba(163,230,53,.08); --focus:rgba(16,185,129,.6); --focus-ring:rgba(16,185,129,.16)}
+body[data-theme="vip"]{--acc1:#b8860b; --acc2:#ffd700; --grad:linear-gradient(135deg,#b8860b,#ffd700); --glow:rgba(255,193,7,.45); --bg-glow1:rgba(255,193,7,.12); --bg-glow2:rgba(255,215,0,.07); --focus:rgba(255,193,7,.55); --focus-ring:rgba(255,193,7,.15)}
+*{box-sizing:border-box; margin:0; padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  background-image:radial-gradient(900px 480px at 85% -10%,var(--bg-glow1),transparent 60%),
+                   radial-gradient(700px 420px at -10% 100%,var(--bg-glow2),transparent 60%);
+  background-attachment:fixed;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+button{font:inherit; cursor:pointer; border:0; background:none; color:inherit}
+input,select{font:inherit; color:var(--text)}
+::placeholder{color:var(--dim)}
+svg{display:block}
+
+/* ---------- LOGIN ---------- */
+#screen-login{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px}
+.login-card{width:100%; max-width:400px; background:var(--card); border:1px solid var(--line);
+  border-radius:22px; padding:36px 30px; box-shadow:var(--shadow); backdrop-filter:blur(14px);
+  animation:pop .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{from{opacity:0; transform:translateY(14px) scale(.98)}to{opacity:1; transform:none}}
+.mark-wrap{position:relative}
+.brandmark{width:56px; height:56px; border-radius:16px; background:var(--grad); display:flex;
+  align-items:center; justify-content:center; margin:0 auto 16px; box-shadow:0 8px 24px var(--glow)}
+.brandmark svg{width:30px; height:30px; stroke:#fff}
+.crown{display:none; position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:24px; height:24px;
+  filter:drop-shadow(0 0 6px rgba(255,193,7,.65)); animation:crownBob 2.6s ease-in-out infinite; z-index:2}
+body[data-theme="vip"] .crown{display:block}
+@keyframes crownBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+.login-card h1{font-size:clamp(.82rem,3vw,.95rem); font-weight:800; letter-spacing:.2px;
+  display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap}
+.login-card .sub{color:var(--muted); font-size:.85rem; text-align:center; margin:6px 0 26px}
+.field{margin-bottom:14px}
+.field label{display:block; font-size:.78rem; font-weight:600; color:var(--muted); margin-bottom:7px; letter-spacing:.4px}
+.inp-wrap{position:relative}
+.inp{width:100%; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; font-size:.95rem; outline:none; transition:border .2s, box-shadow .2s}
+.inp:focus{border-color:var(--focus); box-shadow:0 0 0 3px var(--focus-ring)}
+.eye{position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:8px; color:var(--muted); border-radius:8px}
+.eye:hover{color:var(--text)}
+#loginErr{display:none; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.35);
+  color:#fca5a5; font-size:.82rem; border-radius:10px; padding:10px 12px; margin-bottom:14px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700;
+  border-radius:12px; padding:12px 18px; font-size:.9rem; transition:.2s; white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad); color:#fff; box-shadow:0 6px 18px var(--glow)}
+.btn-primary:hover{filter:brightness(1.12); box-shadow:0 8px 26px var(--glow)}
+.btn-primary:disabled{opacity:.55; cursor:not-allowed}
+.btn-ghost{border:1px solid var(--line2); color:var(--muted)}
+.btn-ghost:hover{color:var(--text); border-color:rgba(255,255,255,.3)}
+.btn-danger{background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.4); color:#fca5a5}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+.btn-block{width:100%}
+.btn svg{width:16px; height:16px}
+.spin{width:15px; height:15px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+  border-radius:50%; animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.login-foot{margin-top:20px; text-align:center; color:var(--dim); font-size:.75rem}
+
+/* ---------- APP LAYOUT ---------- */
+#screen-app{display:none; min-height:100vh}
+.topbar{position:sticky; top:0; z-index:40; backdrop-filter:blur(14px);
+  background:rgba(7,11,20,.78); border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px; margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:12px; margin-right:auto}
+.brand .logo{width:40px; height:40px; border-radius:12px; background:var(--grad); display:flex;
+  align-items:center; justify-content:center; box-shadow:0 6px 16px var(--glow); flex:none}
+.brand .logo svg{width:22px; height:22px; stroke:#fff}
+.brand .logo .crown{top:-13px; width:20px; height:20px}
+.brand b{font-size:.95rem; font-weight:800; letter-spacing:.4px; display:flex; align-items:center; gap:7px; white-space:nowrap}
+.brand small{color:var(--muted); font-size:.72rem; letter-spacing:.6px}
+.chip{font-size:.66rem; font-weight:800; letter-spacing:.8px; padding:4px 9px; border-radius:999px;
+  background:var(--grad); color:#fff}
+.chip-demo{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.autolab{display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--muted)}
+.icon-btn{width:38px; height:38px; border-radius:11px; border:1px solid var(--line2);
+  display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.2s}
+.icon-btn:hover{color:var(--text); border-color:rgba(255,255,255,.3)}
+.icon-btn svg{width:17px; height:17px}
+.icon-btn.danger:hover{color:#fca5a5; border-color:rgba(239,68,68,.45)}
+#syncLab{font-size:.72rem; color:var(--dim)}
+
+main{max-width:1180px; margin:0 auto; padding:26px 22px 60px}
+.sec-title{display:flex; align-items:center; gap:10px; margin:30px 0 14px; flex-wrap:wrap}
+.sec-title h2{font-size:1.05rem; font-weight:800; letter-spacing:.3px}
+.sec-title .btn{margin-left:auto; padding:10px 16px; font-size:.85rem}
+
+/* stats */
+.stats{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px;
+  position:relative; overflow:hidden; transition:.2s}
+.stat:hover{border-color:var(--line2); transform:translateY(-2px)}
+.stat .lbl{font-size:.72rem; font-weight:700; letter-spacing:.8px; color:var(--muted)}
+.stat .val{font-size:1.7rem; font-weight:800; margin-top:6px}
+.stat::after{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--grad); opacity:.85}
+.stat.ok::after{background:var(--ok)} .stat.warn::after{background:var(--warn)}
+.stat.bad::after{background:var(--bad)} .stat.cyan::after{background:var(--acc2)}
+
+/* settings cards */
+.grid2{display:grid; grid-template-columns:1fr 1.4fr; gap:14px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px;
+  box-shadow:var(--shadow)}
+.card h3{font-size:.95rem; font-weight:800; display:flex; align-items:center; gap:10px}
+.card .hint{color:var(--muted); font-size:.8rem; margin:8px 0 0; line-height:1.5}
+.ic{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex:none}
+.ic svg{width:18px; height:18px}
+.ic-purple{background:rgba(124,58,237,.16); color:#c4b5fd}
+.ic-cyan{background:rgba(34,211,238,.14); color:#67e8f9}
+.ic-red{background:rgba(239,68,68,.14); color:#fca5a5}
+.ic-green{background:rgba(52,211,153,.14); color:#6ee7b7}
+
+/* SWITCH (professional) */
+.sw{position:relative; display:inline-block; width:52px; height:28px; flex:none; cursor:pointer}
+.sw input{position:absolute; opacity:0; width:0; height:0}
+.sw .trk{position:absolute; inset:0; background:#1c2438; border:1px solid var(--line2);
+  border-radius:999px; transition:.28s}
+.sw .knob{position:absolute; top:3px; left:3px; width:20px; height:20px; background:#8a94a8;
+  border-radius:50%; transition:.28s cubic-bezier(.4,0,.2,1); box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw .trk::before{content:''; position:absolute; inset:-2px; border-radius:999px;
+  box-shadow:0 0 24px 7px var(--glow); opacity:0; pointer-events:none}
+.sw .trk::after{content:''; position:absolute; inset:-3px; border-radius:999px; border:2px solid var(--acc2);
+  opacity:0; pointer-events:none}
+.sw input:checked + .trk{background:var(--grad); border-color:transparent; box-shadow:0 0 15px var(--glow)}
+.sw input:checked + .trk::before{opacity:.9; transition:opacity .3s}
+.sw input:checked + .trk .knob{left:27px; background:#fff; animation:knobPop .45s cubic-bezier(.34,1.56,.64,1)}
+.sw input:focus-visible + .trk{outline:2px solid var(--focus); outline-offset:2px}
+/* har toggle par pulse — JS .toggled class se guaranteed restart (keyframes me koi var() nahi) */
+.sw.toggled .trk::before{animation:glowPulse .85s ease}
+.sw.toggled .trk::after{animation:swRipple .75s ease-out}
+@keyframes glowPulse{0%{opacity:0; transform:scale(.55)}40%{opacity:1; transform:scale(1.4)}100%{opacity:.9; transform:scale(1)}}
+@keyframes swRipple{0%{opacity:.95; transform:scale(.75)}100%{opacity:0; transform:scale(1.7)}}
+@keyframes knobPop{0%{transform:scale(.9)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.sw:has(input:disabled){opacity:.5; cursor:wait}
+.sw.saving{opacity:.55; cursor:wait; pointer-events:none}
+.sw-lg{width:62px; height:33px}
+.sw-lg .knob{width:25px; height:25px}
+.sw-lg input:checked + .trk .knob{left:32px}
+.sw-row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:16px}
+.sw-state{font-weight:800; font-size:.9rem; letter-spacing:.5px; display:inline-block}
+.sw-state.on{color:var(--ok)} .sw-state.off{color:var(--muted)}
+.sw-state.flash{animation:labFlash .85s ease}
+@keyframes labFlash{0%{transform:scale(1)}40%{transform:scale(1.08); filter:drop-shadow(0 0 10px currentColor)}100%{transform:scale(1)}}
+
+/* keys table */
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
+.search{position:relative; flex:1; min-width:210px}
+.search .inp{padding-left:38px}
+.search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px;
+  color:var(--dim); pointer-events:none}
+.filters{display:flex; gap:8px; flex-wrap:wrap}
+.fbtn{font-size:.78rem; font-weight:700; padding:8px 14px; border-radius:999px; border:1px solid var(--line2);
+  color:var(--muted); transition:.2s}
+.fbtn:hover{color:var(--text)}
+.fbtn.on{background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 4px 12px var(--glow)}
+.tbl-wrap{background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow-x:auto}
+table{width:100%; border-collapse:collapse; min-width:820px}
+th{font-size:.7rem; letter-spacing:1px; color:var(--muted); text-align:left; padding:14px 16px;
+  border-bottom:1px solid var(--line); white-space:nowrap; text-transform:uppercase}
+td{padding:13px 16px; border-bottom:1px solid rgba(255,255,255,.05); font-size:.87rem; vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:rgba(255,255,255,.025)}
+.keytxt{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.85rem; cursor:pointer;
+  display:inline-flex; align-items:center; gap:7px}
+.keytxt svg{width:13px; height:13px; color:var(--dim); opacity:0; transition:.15s}
+.keytxt:hover svg{opacity:1; color:var(--acc2)}
+.badge{display:inline-flex; align-items:center; gap:7px; font-size:.72rem; font-weight:800;
+  letter-spacing:.5px; padding:5px 11px; border-radius:999px}
+.badge .dot{width:7px; height:7px; border-radius:50%}
+.b-active{background:rgba(52,211,153,.12); color:#6ee7b7} .b-active .dot{background:var(--ok)}
+.b-expired{background:rgba(251,191,36,.12); color:#fcd34d} .b-expired .dot{background:var(--warn)}
+.b-revoked{background:rgba(248,113,113,.12); color:#fca5a5} .b-revoked .dot{background:var(--bad)}
+.dev-cell{display:flex; align-items:center; gap:10px}
+.devbar{width:74px; height:6px; border-radius:99px; background:#1c2438; overflow:hidden; flex:none}
+.devbar i{display:block; height:100%; border-radius:99px; background:var(--grad); transition:width .3s}
+.devbar.full i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.note{color:var(--muted); font-size:.82rem; max-width:180px; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap}
+.acts{display:flex; align-items:center; gap:6px; justify-content:flex-end; flex-wrap:wrap}
+.a-btn{width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  color:var(--muted); border:1px solid transparent; transition:.18s}
+.a-btn svg{width:15px; height:15px}
+.a-btn:hover{background:rgba(255,255,255,.06); color:var(--text); border-color:var(--line2)}
+.a-btn.danger:hover{color:#fca5a5; border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.08)}
+.empty{padding:44px 20px; text-align:center; color:var(--muted)}
+.empty svg{width:40px; height:40px; margin:0 auto 12px; color:var(--dim)}
+
+/* modal */
+.overlay{position:fixed; inset:0; background:rgba(4,7,14,.72); backdrop-filter:blur(6px); z-index:80;
+  display:none; align-items:center; justify-content:center; padding:20px}
+.overlay.open{display:flex}
+.modal{width:100%; max-width:440px; background:#0e1424; border:1px solid var(--line2); border-radius:20px;
+  padding:26px 24px; box-shadow:0 24px 60px rgba(0,0,0,.6); animation:pop .3s cubic-bezier(.2,.8,.3,1);
+  max-height:92vh; overflow-y:auto}
+.modal h3{font-size:1.05rem; font-weight:800; display:flex; align-items:center; gap:10px}
+.modal .msub{color:var(--muted); font-size:.82rem; margin:8px 0 18px; line-height:1.5}
+.m-actions{display:flex; gap:10px; margin-top:20px}
+.m-actions .btn{flex:1}
+.tabs{display:flex; gap:6px; background:rgba(255,255,255,.05); padding:5px; border-radius:12px; margin-bottom:16px}
+.tab{flex:1; text-align:center; font-size:.78rem; font-weight:700; color:var(--muted); padding:9px 4px;
+  border-radius:9px; transition:.2s}
+.tab.on{background:var(--grad); color:#fff; box-shadow:0 3px 10px var(--glow)}
+.dev-item{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:.83rem}
+.dev-item:last-child{border-bottom:0}
+.dev-item .did{font-family:'JetBrains Mono',monospace; font-weight:700; word-break:break-all}
+.dev-item .dts{color:var(--muted); font-size:.75rem; text-align:right; white-space:nowrap}
+
+/* toast */
+#toasts{position:fixed; top:18px; right:18px; z-index:120; display:flex; flex-direction:column; gap:10px;
+  max-width:min(92vw,360px)}
+.toast{display:flex; gap:11px; align-items:flex-start; background:#0e1424; border:1px solid var(--line2);
+  border-radius:14px; padding:13px 16px; box-shadow:0 14px 34px rgba(0,0,0,.5); font-size:.85rem;
+  animation:tin .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes tin{from{opacity:0; transform:translateX(16px)}to{opacity:1; transform:none}}
+.toast.out{opacity:0; transform:translateX(16px); transition:.3s}
+.toast svg{width:17px; height:17px; flex:none; margin-top:1px}
+.toast.ok svg{color:var(--ok)} .toast.err svg{color:var(--bad)} .toast.info svg{color:var(--acc2)}
+.toast b{display:block; margin-bottom:2px}
+.toast p{color:var(--muted); font-size:.8rem; line-height:1.45}
+
+/* ---- THEME PICKER ---- */
+.theme-fab{position:fixed; top:16px; right:16px; z-index:70; background:rgba(14,20,36,.85); backdrop-filter:blur(8px)}
+.theme-menu{position:fixed; z-index:130; background:#0e1424; border:1px solid var(--line2); border-radius:14px;
+  padding:8px; width:196px; box-shadow:0 18px 44px rgba(0,0,0,.55); display:none}
+.theme-menu.open{display:block; animation:pop .18s ease}
+.tm-title{font-size:.64rem; letter-spacing:1.2px; color:var(--dim); font-weight:800; padding:6px 10px 5px}
+.theme-opt{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:9px 10px;
+  border-radius:10px; font-size:.83rem; font-weight:600; color:var(--muted); transition:.15s}
+.theme-opt:hover{background:rgba(255,255,255,.06); color:var(--text)}
+.theme-opt.on{background:rgba(255,255,255,.08); color:var(--text); box-shadow:inset 2px 0 0 var(--acc2)}
+.tdot{width:18px; height:18px; border-radius:50%; flex:none}
+.theme-opt .tick{margin-left:auto; width:14px; height:14px; color:var(--acc2); opacity:0; flex:none}
+.theme-opt.on .tick{opacity:1}
+
+/* ---- VIP WINGS (naam ke aage-piche, real flap) ---- */
+.wing{display:none; width:34px; height:22px; flex:none; filter:drop-shadow(0 0 7px var(--glow))}
+.wing svg{width:100%; height:100%}
+.wing-r svg{transform:scaleX(-1)}
+#screen-login .wing{width:24px; height:16px}
+.wing-l{transform-origin:100% 60%; animation:flapL 1.6s ease-in-out infinite}
+.wing-r{transform-origin:0% 60%; animation:flapR 1.6s ease-in-out infinite}
+body[data-theme="vip"] .wing{display:inline-flex}
+body[data-theme="vip"] .tname{
+  background:linear-gradient(92deg,#8a5a00,#ffd700,#fff7cc,#ffd700,#8a5a00); background-size:220% auto;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+  animation:goldShine 2.8s linear infinite}
+@keyframes goldShine{to{background-position:220% center}}
+@keyframes flapL{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-17deg) translateY(-1.5px)}70%{transform:rotate(-4deg)}}
+@keyframes flapR{0%,100%{transform:rotate(0deg)}35%{transform:rotate(17deg) translateY(-1.5px)}70%{transform:rotate(4deg)}}
+
+/* responsive */
+@media (max-width:920px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .wing{width:20px; height:13px}
+  .brand b{font-size:.78rem; letter-spacing:.2px; gap:5px}
+  #screen-login .wing{width:18px; height:12px}
+}
+@media (max-width:360px){
+  .brand b{white-space:normal}
+}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  main{padding:18px 14px 50px}
+  .topbar-in{padding:12px 14px}
+  .brand small{display:none}
+  .autolab span{display:none}
+  .sec-title .btn{margin-left:0; width:100%}
+}
+</style>
+</head>
+<body data-theme="blue">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wingGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".45" stop-color="#ffd700"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs></svg>
+
+<!-- ============ LOGIN ============ -->
+<div id="screen-login">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brandmark mark-wrap">
+      <span class="crown"><svg viewBox="0 0 24 24" fill="#ffd700" stroke="#8a5a00" stroke-width=".8"><path d="M2.5 17.5h19L19.5 7.5l-5 4.2L12 4l-2.5 7.7-5-4.2z"/><rect x="3" y="19" width="18" height="2.2" rx="1"/></svg></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <h1><span class="wing wing-l"><svg viewBox="0 0 60 36" fill="url(#wingGold)"><path d="M58 20C44 8 26 4 4 10c8 3 12 6 14 9-6 0-10 1-14 3 6 2 10 4 13 6-4 1-7 2-9 4 12 2 28 1 38-4 6-3 10-6 12-8z"/></svg></span><span class="tname">ADMIN - ELITE HEX PRO GLORY</span><span class="wing wing-r"><svg viewBox="0 0 60 36" fill="url(#wingGold)"><path d="M58 20C44 8 26 4 4 10c8 3 12 6 14 9-6 0-10 1-14 3 6 2 10 4 13 6-4 1-7 2-9 4 12 2 28 1 38-4 6-3 10-6 12-8z"/></svg></span></h1>
+    <p class="sub">Control Center — Sign in to manage keys &amp; settings</p>
+    <div id="loginErr"></div>
+    <div class="field">
+      <label for="em">ADMIN EMAIL</label>
+      <input class="inp" id="em" type="email" autocomplete="username" placeholder="admin@example.com" required>
+    </div>
+    <div class="field">
+      <label for="pw">PASSWORD</label>
+      <div class="inp-wrap">
+        <input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="••••••••" required style="padding-right:44px">
+        <button type="button" class="eye" id="eyeBtn" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="loginBtn" type="submit" style="margin-top:8px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+      Sign In
+    </button>
+    <p class="login-foot">Firebase Admin Auth · Session tab-tak valid · Ek ghante baad auto re-login</p>
+  </form>
+  <button class="icon-btn theme-trigger theme-fab" id="themeBtnLogin" title="Colour theme badlo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="13.5" r="1.5"/><path d="M12 2a10 10 0 100 20c1.1 0 2-.9 2-2 0-.28-.06-.54-.15-.77a1.7 1.7 0 011.62-2.23h2.13A4.4 4.4 0 0022 12.5C22 6.75 17.52 2 12 2z"/></svg>
+  </button>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="screen-app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="logo mark-wrap">
+          <span class="crown"><svg viewBox="0 0 24 24" fill="#ffd700" stroke="#8a5a00" stroke-width=".8"><path d="M2.5 17.5h19L19.5 7.5l-5 4.2L12 4l-2.5 7.7-5-4.2z"/><rect x="3" y="19" width="18" height="2.2" rx="1"/></svg></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div><b><span class="wing wing-l"><svg viewBox="0 0 60 36" fill="url(#wingGold)"><path d="M58 20C44 8 26 4 4 10c8 3 12 6 14 9-6 0-10 1-14 3 6 2 10 4 13 6-4 1-7 2-9 4 12 2 28 1 38-4 6-3 10-6 12-8z"/></svg></span><span class="tname">ADMIN - ELITE HEX PRO GLORY</span><span class="wing wing-r"><svg viewBox="0 0 60 36" fill="url(#wingGold)"><path d="M58 20C44 8 26 4 4 10c8 3 12 6 14 9-6 0-10 1-14 3 6 2 10 4 13 6-4 1-7 2-9 4 12 2 28 1 38-4 6-3 10-6 12-8z"/></svg></span></b><small>CONTROL CENTER</small></div>
+        <span class="chip" id="demoChip" style="display:none">DEMO</span>
+      </div>
+      <div class="top-actions">
+        <span id="syncLab"></span>
+        <label class="autolab" title="Auto refresh (45s)">
+          <span>AUTO</span>
+          <span class="sw"><input type="checkbox" id="autoChk" checked><span class="trk"><span class="knob"></span></span></span>
+        </label>
+        <button class="icon-btn theme-trigger" id="themeBtn" title="Colour theme badlo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="13.5" r="1.5"/><path d="M12 2a10 10 0 100 20c1.1 0 2-.9 2-2 0-.28-.06-.54-.15-.77a1.7 1.7 0 011.62-2.23h2.13A4.4 4.4 0 0022 12.5C22 6.75 17.52 2 12 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="refreshBtn" title="Refresh data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="icon-btn danger" id="logoutBtn" title="Logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat"><div class="lbl">TOTAL KEYS</div><div class="val" id="stTotal">—</div></div>
+      <div class="stat ok"><div class="lbl">ACTIVE</div><div class="val" id="stActive">—</div></div>
+      <div class="stat warn"><div class="lbl">EXPIRED</div><div class="val" id="stExpired">—</div></div>
+      <div class="stat bad"><div class="lbl">REVOKED</div><div class="val" id="stRevoked">—</div></div>
+      <div class="stat cyan"><div class="lbl">DEVICES</div><div class="val" id="stDevices">—</div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="sec-title"><h2>System Controls</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="ic ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></span> Maintenance Mode</h3>
+        <p class="hint">ON karte hi users login nahi kar payenge — unhe maintenance screen dikhegi. OFF = sab normal.</p>
+        <div class="sw-row">
+          <span class="sw-state off" id="maintLab">OFF — USERS LOGIN KAR SAKTE HAIN</span>
+          <label class="sw sw-lg" title="Maintenance mode toggle"><input type="checkbox" id="maintSw"><span class="trk"><span class="knob"></span></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ic ic-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></span> Force Update</h3>
+        <p class="hint">Update URL set karo — required ON karne par users login se pehle us URL pe redirect honge.</p>
+        <div class="field" style="margin-top:14px">
+          <label for="updUrl">REDIRECT URL</label>
+          <input class="inp" id="updUrl" type="url" placeholder="https://t.me/your-channel">
+        </div>
+        <div class="sw-row" style="margin-top:4px">
+          <span class="sw-state off" id="updReqLab">REQUIRED — OFF</span>
+          <label class="sw" title="Force update required toggle"><input type="checkbox" id="updReqSw"><span class="trk"><span class="knob"></span></span></label>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px">
+          <button class="btn btn-primary" id="updSave" style="flex:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            Save
+          </button>
+          <button class="btn btn-ghost" id="updRemove">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEYS -->
+    <div class="sec-title">
+      <h2>License Keys</h2>
+      <button class="btn btn-primary" id="createBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Create Key
+      </button>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="inp" id="q" type="search" placeholder="Key ya note search karo...">
+      </div>
+      <div class="filters" id="filters">
+        <button class="fbtn on" data-f="all">All</button>
+        <button class="fbtn" data-f="active">Active</button>
+        <button class="fbtn" data-f="expired">Expired</button>
+        <button class="fbtn" data-f="revoked">Revoked</button>
+        <button class="fbtn" data-f="lifetime">Lifetime</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Status</th><th>Expiry</th><th>Devices</th><th>Note</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyBox" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <div id="emptyMsg">Koi key nahi mili — Create Key se pehli key banao.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="overlay" id="mCreate">
+  <form class="modal" id="createForm">
+    <h3><span class="ic ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span> Create New Key</h3>
+    <p class="msub">Custom key blank chhodo to auto-generate hoga (format: XXXX-XXXX-XXXX).</p>
+    <div class="field">
+      <label for="ckKey">CUSTOM KEY (OPTIONAL)</label>
+      <input class="inp mono" id="ckKey" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase">
+    </div>
+    <div class="field">
+      <label for="ckDays">DURATION (DAYS) — 0 = LIFETIME</label>
+      <input class="inp" id="ckDays" type="number" min="0" value="30">
+    </div>
+    <div class="field">
+      <label for="ckMax">MAX DEVICES</label>
+      <input class="inp" id="ckMax" type="number" min="1" value="2">
+    </div>
+    <div class="field">
+      <label for="ckNote">NOTE (OPTIONAL)</label>
+      <input class="inp" id="ckNote" placeholder="Buyer name / batch...">
+    </div>
+    <div class="m-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="ckBtn">Create</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="mExpiry">
+  <form class="modal" id="expiryForm">
+    <h3><span class="ic ic-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span> Expiry Set — <span class="mono" id="exKey" style="font-size:.95rem"></span></h3>
+    <p class="msub">Current: <b id="exCur">—</b></p>
+    <div class="tabs" id="exTabs">
+      <button type="button" class="tab on" data-t="days">+ Days</button>
+      <button type="button" class="tab" data-t="date">Date</button>
+      <button type="button" class="tab" data-t="life">Lifetime</button>
+    </div>
+    <div id="exDays">
+      <div class="field">
+        <label for="exDaysIn">KITNE DAYS EXTEND (current expiry ya aaj me se jo bada ho, usse add hoga)</label>
+        <input class="inp" id="exDaysIn" type="number" min="1" value="30">
+      </div>
+    </div>
+    <div id="exDate" style="display:none">
+      <div class="field">
+        <label for="exDateIn">EXPIRY DATE (YYYY-MM-DD, din ke end tak valid)</label>
+        <input class="inp" id="exDateIn" type="date">
+      </div>
+    </div>
+    <div id="exLife" style="display:none">
+      <p class="msub" style="margin:0">Key LIFETIME ho jayegi — expiry field delete ho jayegi.</p>
+    </div>
+    <div class="m-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="exBtn">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="mConfirm">
+  <div class="modal">
+    <h3><span class="ic ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span> <span id="cfTitle">Confirm</span></h3>
+    <p class="msub" id="cfMsg">—</p>
+    <div class="m-actions">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-danger" id="cfYes">Yes, karo</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mDevices">
+  <div class="modal">
+    <h3><span class="ic ic-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span> Devices — <span class="mono" id="dvKey" style="font-size:.95rem"></span></h3>
+    <p class="msub" id="dvSub">—</p>
+    <div id="dvList"></div>
+    <div class="m-actions"><button class="btn btn-ghost btn-block" data-close>Close</button></div>
+  </div>
+</div>
+
+<div class="theme-menu" id="themeMenu">
+  <div class="tm-title">COLOUR THEME</div>
+  <button class="theme-opt" data-theme="red"><span class="tdot" style="background:linear-gradient(135deg,#ef4444,#fb923c); box-shadow:0 0 9px rgba(239,68,68,.7)"></span>Red Fire<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+  <button class="theme-opt" data-theme="blue"><span class="tdot" style="background:linear-gradient(135deg,#7c3aed,#22d3ee); box-shadow:0 0 9px rgba(124,58,237,.7)"></span>Neel (Default)<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+  <button class="theme-opt" data-theme="purple"><span class="tdot" style="background:linear-gradient(135deg,#8b5cf6,#e879f9); box-shadow:0 0 9px rgba(139,92,246,.7)"></span>Royal Purple<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+  <button class="theme-opt" data-theme="green"><span class="tdot" style="background:linear-gradient(135deg,#10b981,#a3e635); box-shadow:0 0 9px rgba(16,185,129,.7)"></span>Emerald<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+  <button class="theme-opt" data-theme="vip"><span class="tdot" style="background:linear-gradient(135deg,#b8860b,#ffd700); box-shadow:0 0 10px rgba(255,193,7,.8)"></span>VIP Gold<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ============ CONFIG ============ */
+const API_KEY = "AIzaSyBRqoBjDJiagFTW4-Pc4vGFSKku4lGqibU"; // NOTE: verify this is correct for elite-hex-pro-glory project
+const DB = "https://glory-admin-abc59-default-rtdb.firebaseio.com";
+const KEY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const DEMO = new URLSearchParams(location.search).has("demo");
+
+/* ============ STATE ============ */
+let S = { token:null, refresh:null, email:"", keys:{}, settings:{}, filter:"all", q:"", demo:false };
+let autoTimer = null, lastSync = 0;
+
+/* ============ HELPERS ============ */
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normKey = (raw) => String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+const genKey = () => [0,1,2].map(() => Array.from({length:4}, () => KEY_CHARS[Math.floor(Math.random()*KEY_CHARS.length)]).join("")).join("-");
+const fmtTs = (ts) => { const d = new Date(ts*1000); const p = (n)=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const dateToTs = (ymd) => { const [y,m,d] = ymd.split("-").map(Number); return Math.floor(new Date(y, m-1, d, 23, 59, 59).getTime()/1000); };
+
+function statusOf(k){
+  const now = Math.floor(Date.now()/1000);
+  if (k.active === false) return "REVOKED";
+  const exp = k.expires_at ? parseInt(k.expires_at, 10) : null;
+  if (exp && now >= exp) return "EXPIRED";
+  return "ACTIVE";
+}
+const devCount = (k) => (k.devices && typeof k.devices === "object") ? Object.keys(k.devices).length : 0;
+
+/* ============ TOASTS ============ */
+function toast(type, title, msg){
+  const box = $("#toasts");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  const icons = {
+    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    err:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>'};
+  el.innerHTML = `${icons[type]||icons.info}<div><b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}</div>`;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 3800);
+}
+
+/* ============ AUTH ============ */
+async function apiLogin(email, password){
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, password, returnSecureToken:true})});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message === "INVALID_PASSWORD" || j.error?.message === "EMAIL_NOT_FOUND" || j.error?.message === "INVALID_LOGIN_CREDENTIALS" ? "Email ya password galat hai!" : (j.error?.message || "Login failed"));
+  return j;
+}
+async function apiRefresh(refreshToken){
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({grant_type:"refresh_token", refresh_token:refreshToken})});
+  const j = await r.json();
+  if (!r.ok) throw new Error("Session expire — dobara login karo");
+  S.token = j.id_token; S.refresh = j.refresh_token;
+  if (j.email) S.email = j.email;
+  saveSession();
+  return j;
+}
+function saveSession(){
+  try{ sessionStorage.setItem("glory_admin", JSON.stringify({token:S.token, refresh:S.refresh, email:S.email})); }catch(e){}
+}
+function clearSession(){ try{ sessionStorage.removeItem("glory_admin"); }catch(e){} }
+
+/* ============ DB LAYER (401 -> silent refresh -> retry) ============ */
+async function db(path, opts = {}, retried = false){
+  const method = opts.method || "GET";
+  const r = await fetch(`${DB}/${path}.json?auth=${encodeURIComponent(S.token)}`,
+    {method, headers:{"Content-Type":"application/json"}, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined});
+  if (r.status === 401 && !retried && S.refresh){
+    try{ await apiRefresh(S.refresh); return db(path, opts, true); }catch(e){ forceLogout("Session expire — dobara login karo."); throw e; }
+  }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
+  return j;
+}
+const loadKeys = () => db("keys").then(v => S.keys = (v && typeof v === "object") ? v : {});
+const loadSettings = () => db("settings").then(v => S.settings = (v && typeof v === "object") ? v : {});
+async function loadAll(){
+  await Promise.all([loadKeys(), loadSettings()]);
+  lastSync = Date.now();
+  renderAll();
+}
+
+/* ============ RENDER ============ */
+function renderAll(){ renderStats(); renderSettings(); renderTable(); }
+function renderStats(){
+  const list = Object.values(S.keys).filter(v => typeof v === "object" && v);
+  const now = Math.floor(Date.now()/1000);
+  let act=0, exp=0, rev=0, devs=0;
+  for (const k of list){
+    const st = statusOf(k);
+    if (st === "ACTIVE") act++; else if (st === "EXPIRED") exp++; else rev++;
+    devs += devCount(k);
+  }
+  $("#stTotal").textContent = list.length; $("#stActive").textContent = act;
+  $("#stExpired").textContent = exp; $("#stRevoked").textContent = rev;
+  $("#stDevices").textContent = devs;
+}
+function renderSettings(){
+  const m = S.settings.maintenance === true;
+  $("#maintSw").checked = m;
+  const lab = $("#maintLab");
+  lab.textContent = m ? "ON — USERS LOGIN NAHI KAR PAYENGE" : "OFF — USERS LOGIN KAR SAKTE HAIN";
+  lab.className = `sw-state ${m ? "on" : "off"}`;
+  const u = (typeof S.settings.update === "object" && S.settings.update) || null;
+  $("#updUrl").value = u?.url || "";
+  $("#updReqSw").checked = u?.required === true;
+  const rl = $("#updReqLab");
+  rl.textContent = u?.required === true ? "REQUIRED — ON" : "REQUIRED — OFF";
+  rl.className = `sw-state ${u?.required === true ? "on" : "off"}`;
+}
+function badge(st){
+  const cls = st === "ACTIVE" ? "b-active" : st === "EXPIRED" ? "b-expired" : "b-revoked";
+  return `<span class="badge ${cls}"><span class="dot"></span>${st}</span>`;
+}
+function renderTable(){
+  const now = Math.floor(Date.now()/1000);
+  const q = S.q.trim().toUpperCase();
+  let rows = Object.entries(S.keys)
+    .filter(([name, k]) => typeof k === "object" && k)
+    .filter(([name, k]) => {
+      if (q && !name.includes(q) && !String(k.note||"").toUpperCase().includes(q)) return false;
+      const st = statusOf(k);
+      if (S.filter === "all") return true;
+      if (S.filter === "lifetime") return !k.expires_at;
+      return st === S.filter.toUpperCase();
+    })
+    .sort((a,b) => a[0].localeCompare(b[0]));
+
+  const tb = $("#tbody");
+  tb.innerHTML = rows.map(([name, k]) => {
+    const st = statusOf(k);
+    const exp = k.expires_at ? parseInt(k.expires_at,10) : null;
+    const expS = exp ? fmtTs(exp) : "LIFETIME";
+    const n = devCount(k);
+    const max = Math.max(1, parseInt(k.max_devices,10) || 1);
+    const pct = Math.min(100, Math.round(n/max*100));
+    const isActive = st !== "REVOKED";
+    return `<tr data-key="${esc(name)}">
+      <td><span class="keytxt" data-copy="${esc(name)}" title="Copy">${esc(name)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></span></td>
+      <td>${badge(st)}</td>
+      <td class="mono" style="font-size:.82rem">${esc(expS)}</td>
+      <td><div class="dev-cell"><span class="devbar ${n>=max?'full':''}"><i style="width:${pct}%"></i></span><span style="font-weight:700">${n}/${max}</span><button class="a-btn" data-devs="${esc(name)}" title="Devices dekho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></button></div></td>
+      <td><div class="note" title="${esc(k.note||"")}">${esc(k.note||"—")}</div></td>
+      <td><div class="acts">
+        <label class="sw" title="${isActive?'Revoke (login band)':'Restore (active)'}"><input type="checkbox" data-toggle="${esc(name)}" ${isActive?"checked":""}><span class="trk"><span class="knob"></span></span></label>
+        <button class="a-btn" data-exp="${esc(name)}" title="Expiry set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
+        <button class="a-btn" data-max="${esc(name)}" title="Max devices set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+        <button class="a-btn" data-reset="${esc(name)}" title="Devices reset (slots free)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="a-btn danger" data-del="${esc(name)}" title="Key DELETE (permanent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+      </div></td></tr>`;
+  }).join("");
+
+  const empty = $("#emptyBox");
+  if (rows.length === 0){
+    empty.style.display = "block";
+    $("#emptyMsg").textContent = Object.keys(S.keys).length === 0
+      ? "Database me koi key nahi — Create Key se pehli key banao."
+      : "Filter/search me kuch nahi mila.";
+  } else empty.style.display = "none";
+  $("#syncLab").textContent = S.demo ? "DEMO DATA" : `Sync: ${new Date(lastSync).toLocaleTimeString()}`;
+}
+
+/* ============ MODALS ============ */
+function openModal(id){ $(id).classList.add("open"); }
+function closeModal(el){ el.closest(".overlay").classList.remove("open"); }
+document.addEventListener("click", (e) => {
+  if (e.target.matches("[data-close]")) closeModal(e.target);
+  const ov = e.target.closest(".overlay");
+  if (ov && e.target === ov) ov.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+});
+
+let confirmCb = null;
+function confirmBox(title, msg, cb){
+  $("#cfTitle").textContent = title; $("#cfMsg").textContent = msg;
+  confirmCb = cb; openModal("#mConfirm");
+}
+$("#cfYes").addEventListener("click", async () => {
+  const cb = confirmCb; confirmCb = null;
+  $("#mConfirm").classList.remove("open");
+  if (cb) await cb();
+});
+
+/* ============ ACTIONS ============ */
+async function busy(btn, fn){
+  const old = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>';
+  try{ await fn(); }
+  catch(e){ toast("err", "Error", e.message || String(e)); }
+  finally{ btn.disabled = false; btn.innerHTML = old; }
+}
+
+$("#createBtn").addEventListener("click", () => {
+  $("#ckKey").value = ""; $("#ckDays").value = 30; $("#ckMax").value = 2; $("#ckNote").value = "";
+  openModal("#mCreate");
+});
+$("#createForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  busy($("#ckBtn"), async () => {
+    const custom = normKey($("#ckKey").value);
+    const key = custom || genKey();
+    const dur = parseInt($("#ckDays").value, 10);
+    const maxd = parseInt($("#ckMax").value, 10);
+    if (isNaN(dur) || dur < 0) return toast("err", "Duration galat", "Days 0 ya zyada honi chahiye (0 = lifetime).");
+    if (isNaN(maxd) || maxd < 1) return toast("err", "Max devices galat", "Kam se kam 1 device.");
+    if (S.demo) { toast("info", "Demo mode", "Write skipped — ye sirf preview hai."); closeModal($("#ckBtn")); return; }
+    const existing = await db(`keys/${key}`);
+    if (existing && typeof existing === "object" && Object.keys(existing).length)
+      return toast("err", "Key already exists", `'${key}' pehle se database me hai.`);
+    const now = Math.floor(Date.now()/1000);
+    await db(`keys/${key}`, {method:"PUT", body:{
+      duration_days: dur, max_devices: maxd, created_at: now,
+      expires_at: dur > 0 ? now + dur*86400 : null,
+      active: true, note: $("#ckNote").value.trim(), devices: {}
+    }});
+    closeModal(e.target.closest(".overlay"));
+    await loadAll();
+    toast("ok", "Key create ho gayi", `${key} · ${dur>0 ? dur+" days" : "LIFETIME"} · ${maxd} device(s)`);
+  });
+});
+
+$("#tbody").addEventListener("click", (e) => {
+  const cp = e.target.closest("[data-copy]");
+  if (cp){
+    navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast("ok", "Copied", cp.dataset.copy)).catch(() => {});
+    return;
+  }
+  const dv = e.target.closest("[data-devs]");
+  if (dv) return showDevices(dv.dataset.devs);
+  const ex = e.target.closest("[data-exp]");
+  if (ex) return openExpiry(ex.dataset.exp);
+  const mx = e.target.closest("[data-max]");
+  if (mx) return inlineMax(mx.dataset.max);
+  const rs = e.target.closest("[data-reset]");
+  if (rs){
+    const key = rs.dataset.reset;
+    const k = S.keys[key] || {}; const n = devCount(k);
+    if (S.demo) return toast("info", "Demo mode", "Write skipped.");
+    if (!n) return toast("info", "Koi device nahi", `Key ${key} pe koi device registered nahi hai.`);
+    return confirmBox("Devices Reset", `${key} ke ${n} device slot reset karne hain? Users dubara login kar payenge.`, async () => {
+      await busy(rs, async () => { await db(`keys/${key}/devices`, {method:"PUT", body:null}); await loadAll(); toast("ok", "Devices reset", `${key} ke saare slots free ho gaye.`); });
+    });
+  }
+  const dl = e.target.closest("[data-del]");
+  if (dl){
+    const key = dl.dataset.del;
+    if (S.demo) return toast("info", "Demo mode", "Write skipped.");
+    return confirmBox("Key DELETE", `'${key}' PERMANENTLY delete ho jayegi (devices + expiry sab). Wapas nahi aayegi!`, async () => {
+      await busy(dl, async () => { await db(`keys/${key}`, {method:"DELETE"}); await loadAll(); toast("ok", "Key deleted", `${key} database se hata di.`); });
+    });
+  }
+});
+
+$("#tbody").addEventListener("change", (e) => {
+  const sw = e.target.closest("[data-toggle]");
+  if (!sw) return;
+  pulseSwitch(sw);
+  const key = sw.dataset.toggle;
+  const nowActive = sw.checked;
+  if (S.demo){ const kk = S.keys[key]; if (kk && typeof kk === "object") kk.active = nowActive; renderTable(); return toast("info", "Demo mode", "Sirf preview — write skip hua."); }
+  db(`keys/${key}`, {method:"PATCH", body:{active: nowActive}})
+    .then(() => loadAll())
+    .then(() => toast("ok", nowActive ? "Key RESTORED" : "Key REVOKED", `${key} ${nowActive ? "dubara active hai." : "ab login nahi hogi."}`))
+    .catch((err) => { sw.checked = !nowActive; toast("err", "Error", err.message); });
+});
+
+/* ---- expiry modal ---- */
+let exKey = null, exTab = "days";
+function openExpiry(key){
+  const k = S.keys[key] || {};
+  exKey = key;
+  $("#exKey").textContent = key;
+  const cur = k.expires_at ? parseInt(k.expires_at,10) : null;
+  $("#exCur").textContent = cur ? fmtTs(cur) : "LIFETIME";
+  setTab("days"); $("#exDaysIn").value = 30; $("#exDateIn").value = "";
+  openModal("#mExpiry");
+}
+function setTab(t){
+  exTab = t;
+  document.querySelectorAll("#exTabs .tab").forEach(el => el.classList.toggle("on", el.dataset.t === t));
+  $("#exDays").style.display = t === "days" ? "" : "none";
+  $("#exDate").style.display = t === "date" ? "" : "none";
+  $("#exLife").style.display = t === "life" ? "" : "none";
+}
+document.querySelectorAll("#exTabs .tab").forEach(el => el.addEventListener("click", () => setTab(el.dataset.t)));
+$("#expiryForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  busy($("#exBtn"), async () => {
+    if (S.demo) { toast("info", "Demo mode", "Write skipped."); return; }
+    const now = Math.floor(Date.now()/1000);
+    if (exTab === "life"){
+      await db(`keys/${exKey}/expires_at`, {method:"PUT", body:null});
+      toast("ok", "LIFETIME set", `${exKey} ab kabhi expire nahi hogi.`);
+    } else if (exTab === "date"){
+      const v = $("#exDateIn").value;
+      if (!v) return toast("err", "Date chahiye", "YYYY-MM-DD date select karo.");
+      const ts = dateToTs(v);
+      await db(`keys/${exKey}`, {method:"PATCH", body:{expires_at: ts}});
+      toast("ok", "Expiry set", `${exKey} → ${fmtTs(ts)}`);
+    } else {
+      const days = parseInt($("#exDaysIn").value, 10);
+      if (isNaN(days) || days <= 0) return toast("err", "Days galat", "Days 1 ya zyada hone chahiye.");
+      const k = S.keys[exKey] || {};
+      const cur = k.expires_at ? parseInt(k.expires_at,10) : null;
+      const base = (cur && cur > now) ? cur : now;
+      const ts = base + days*86400;
+      await db(`keys/${exKey}`, {method:"PATCH", body:{expires_at: ts}});
+      toast("ok", "Expiry extend", `${exKey} → ${fmtTs(ts)} (+${days}d)`);
+    }
+    closeModal(e.target.closest(".overlay"));
+    await loadAll();
+  });
+});
+
+/* ---- max devices inline ---- */
+function inlineMax(key){
+  const k = S.keys[key] || {};
+  const cur = parseInt(k.max_devices,10) || 1;
+  const v = prompt(`Key ${key} ka max devices (abhi ${cur}):`, cur);
+  if (v === null) return;
+  const n = parseInt(v, 10);
+  if (isNaN(n) || n < 1) return toast("err", "Value galat", "Max devices kam se kam 1 hona chahiye.");
+  if (S.demo) return toast("info", "Demo mode", "Write skipped.");
+  db(`keys/${key}`, {method:"PATCH", body:{max_devices: n}})
+    .then(() => loadAll())
+    .then(() => toast("ok", "Max devices set", `${key} → ${n} device(s)`))
+    .catch((err) => toast("err", "Error", err.message));
+}
+
+/* ---- devices modal ---- */
+function showDevices(key){
+  const k = S.keys[key] || {};
+  const devs = (k.devices && typeof k.devices === "object") ? k.devices : {};
+  $("#dvKey").textContent = key;
+  $("#dvSub").textContent = `${Object.keys(devs).length} / ${Math.max(1, parseInt(k.max_devices,10)||1)} device slots use hue`;
+  const list = $("#dvList");
+  const items = Object.entries(devs);
+  list.innerHTML = items.length ? items.map(([id, d]) => {
+    const fs = d?.first_seen ? fmtTs(parseInt(d.first_seen,10)) : "—";
+    const ll = d?.last_login ? fmtTs(parseInt(d.last_login,10)) : "—";
+    return `<div class="dev-item"><span class="did">${esc(id)}</span><span class="dts">pehla login: ${esc(fs)}<br>aakhri login: ${esc(ll)}</span></div>`;
+  }).join("") : '<p class="msub" style="margin:0">Is key pe abhi koi device registered nahi hai.</p>';
+  openModal("#mDevices");
+}
+
+/* ---- switch pulse helpers (har toggle par guaranteed animation) ---- */
+function pulseSwitch(input){
+  const box = input.closest(".sw");
+  if (!box) return;
+  box.classList.remove("toggled");
+  void box.offsetWidth;                 // animation restart force
+  box.classList.add("toggled");
+  setTimeout(() => box.classList.remove("toggled"), 1000);
+}
+function flashLabel(sel){
+  const el = $(sel);
+  if (!el) return;
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 950);
+}
+
+/* ---- maintenance switch ---- */
+$("#maintSw").addEventListener("change", (e) => {
+  const sw = e.target, val = sw.checked;
+  const box = sw.closest(".sw");
+  pulseSwitch(sw);
+  S.settings.maintenance = val;         // optimistic — auto-refresh beech me OFF nahi kar sakta
+  renderSettings();
+  flashLabel("#maintLab");
+  if (S.demo) return toast("info", "Demo mode", "Sirf preview — write skip hua.");
+  sw.disabled = true; box.classList.add("saving");
+  db("settings/maintenance", {method:"PUT", body: val})
+    .then(() => loadAll())
+    .then(() => toast("ok", val ? "Maintenance ON" : "Maintenance OFF",
+      val ? "Users ab login nahi kar payenge." : "Users ab login kar sakte hain."))
+    .catch((err) => { S.settings.maintenance = !val; renderSettings(); toast("err", "Save fail", err.message || String(err)); })
+    .finally(() => { sw.disabled = false; box.classList.remove("saving"); renderSettings(); });
+});
+
+/* ---- force update card ---- */
+$("#updReqSw").addEventListener("change", () => {
+  const sw = $("#updReqSw");
+  pulseSwitch(sw);
+  const on = sw.checked;
+  const rl = $("#updReqLab");
+  rl.textContent = on ? "REQUIRED — ON" : "REQUIRED — OFF";
+  rl.className = `sw-state ${on ? "on" : "off"}`;
+  flashLabel("#updReqLab");
+});
+$("#updSave").addEventListener("click", () => {
+  const url = $("#updUrl").value.trim();
+  const req = $("#updReqSw").checked;
+  if (S.demo) return toast("info", "Demo mode", "Write skipped.");
+  if (!url && req) return toast("err", "URL chahiye", "Required ON ke liye pehle URL daalo.");
+  busy($("#updSave"), async () => {
+    await db("settings/update", {method:"PUT", body: url ? {url, required: req, updated_at: Math.floor(Date.now()/1000)} : null});
+    await loadAll();
+    toast("ok", "Update settings saved", url ? `URL: ${url} · Required: ${req ? "ON" : "OFF"}` : "Update config clear ho gaya.");
+  });
+});
+$("#updRemove").addEventListener("click", () => {
+  if (S.demo) return toast("info", "Demo mode", "Write skipped.");
+  confirmBox("Update URL Remove", "Users ko ab koi update notice/screen nahi dikhega. Remove karna hai?", async () => {
+    await busy($("#updRemove"), async () => {
+      await db("settings/update", {method:"PUT", body:null});
+      await loadAll();
+      toast("ok", "Update removed", "Users ko ab update screen nahi dikhegi.");
+    });
+  });
+});
+
+/* ---- topbar ---- */
+$("#refreshBtn").addEventListener("click", () => {
+  if (S.demo){ renderAll(); return toast("info", "Demo", "Demo data re-rendered."); }
+  busy($("#refreshBtn"), () => loadAll().then(() => toast("ok", "Refreshed", "Data Firebase se sync ho gaya.")));
+});
+$("#autoChk").addEventListener("change", () => { pulseSwitch($("#autoChk")); setAuto(); });
+function setAuto(){
+  clearInterval(autoTimer);
+  if ($("#autoChk").checked) autoTimer = setInterval(() => { if (S.token && !S.demo) loadAll().catch(()=>{}); }, 45000);
+}
+$("#logoutBtn").addEventListener("click", () => forceLogout("Logout ho gaya."));
+function forceLogout(msg){
+  clearSession(); S.token = null; S.refresh = null; clearInterval(autoTimer);
+  $("#screen-app").style.display = "none";
+  $("#screen-login").style.display = "flex";
+  $("#themeBtnLogin").style.display = "flex";
+  if (msg) toast("info", "Logged out", msg);
+}
+
+/* ---- login flow ---- */
+$("#eyeBtn").addEventListener("click", () => {
+  const pw = $("#pw");
+  pw.type = pw.type === "password" ? "text" : "password";
+});
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("#loginErr"); err.style.display = "none";
+  const btn = $("#loginBtn");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Signing in...';
+  try{
+    const j = await apiLogin($("#em").value.trim(), $("#pw").value);
+    S.token = j.idToken; S.refresh = j.refreshToken; S.email = j.email;
+    saveSession();
+    await enterApp();
+    toast("ok", "Welcome, Admin", `${S.email} — panel ready hai.`);
+  }catch(ex){
+    err.textContent = ex.message || "Login fail";
+    err.style.display = "block";
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg> Sign In';
+  }
+});
+
+/* ---- THEME PICKER ---- */
+const THEMES = ["red","blue","purple","green","vip"];
+function setTheme(t){
+  if (!THEMES.includes(t)) t = "blue";
+  document.body.dataset.theme = t;
+  try{ localStorage.setItem("glory_theme", t); }catch(e){}
+  document.querySelectorAll("#themeMenu .theme-opt").forEach(o => o.classList.toggle("on", o.dataset.theme === t));
+}
+const themeMenu = $("#themeMenu");
+document.querySelectorAll(".theme-trigger").forEach(btn => btn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const r = btn.getBoundingClientRect();
+  themeMenu.style.top = (r.bottom + 10) + "px";
+  themeMenu.style.right = Math.max(10, window.innerWidth - r.right) + "px";
+  themeMenu.classList.toggle("open");
+}));
+document.querySelectorAll("#themeMenu .theme-opt").forEach(o => o.addEventListener("click", () => {
+  setTheme(o.dataset.theme);
+  themeMenu.classList.remove("open");
+  toast("info", "Theme set", o.textContent.trim() + " theme ON hai.");
+}));
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".theme-trigger") && !e.target.closest("#themeMenu")) themeMenu.classList.remove("open");
+});
+
+/* ============ BOOT ============ */
+async function enterApp(){
+  $("#screen-login").style.display = "none";
+  $("#screen-app").style.display = "block";
+  $("#themeBtnLogin").style.display = "none";
+  if (S.demo) $("#demoChip").style.display = "";
+  if (S.demo){ renderAll(); setAuto(); return; }  // demo: live API call nahi
+  await loadAll();
+  setAuto();
+}
+(async function boot(){
+  if (DEMO){
+    S.demo = true;
+    S.settings = {maintenance:false, update:{url:"https://t.me/glory_updates", required:true, updated_at:Math.floor(Date.now()/1000)}};
+    const now = Math.floor(Date.now()/1000);
+    S.keys = {
+      "ABCD-EFGH-JKLM": {duration_days:30, max_devices:2, created_at:now-864000, expires_at:now+864000, active:true, note:"Premium buyer", devices:{DEV9F2K17XQ:{first_seen:now-800000, last_login:now-3600}, DEV4TQP88LMZ:{first_seen:now-500000, last_login:now-7200}}},
+      "GLORY-2024-VIP": {duration_days:0, max_devices:3, created_at:now-1728000, expires_at:null, active:true, note:"Lifetime reseller", devices:{DEV1A2B3C4D:{first_seen:now-1600000, last_login:now-100}}},
+      "OLD-STOCK-99": {duration_days:7, max_devices:1, created_at:now-1200000, expires_at:now-100000, active:true, note:"Expired sample", devices:{}},
+      "BANNED-USER-1": {duration_days:30, max_devices:2, created_at:now-900000, expires_at:now+200000, active:false, note:"Chargeback", devices:{}}
+    };
+    await enterApp();
+    $("#syncLab").textContent = "DEMO DATA";
+    return;
+  }
+  try{
+    const saved = JSON.parse(sessionStorage.getItem("glory_admin") || "null");
+    if (saved?.token){
+      S.token = saved.token; S.refresh = saved.refresh; S.email = saved.email || "";
+      $("#em").value = localStorage.getItem("glory_admin_email") || S.email;
+      try{ await loadAll(); await enterApp(); return; }
+      catch(e){ clearSession(); }
+    }
+  }catch(e){}
+  $("#em").value = localStorage.getItem("glory_admin_email") || "";
+})();
+$("#loginForm").addEventListener("change", () => { try{ localStorage.setItem("glory_admin_email", $("#em").value.trim()); }catch(e){} });
+try{ setTheme(localStorage.getItem("glory_theme") || "blue"); }catch(e){ setTheme("blue"); }
+</script>
+</body>
+</html>
